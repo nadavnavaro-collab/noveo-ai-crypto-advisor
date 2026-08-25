@@ -1,6 +1,6 @@
-# KOVA — AI Crypto Advisor
+# Noveo AI — Crypto Advisor
 
-KOVA is a personalized crypto intelligence dashboard that turns market data, news and AI analysis into a calm daily briefing tailored to each investor.
+Noveo AI is a personalized crypto intelligence dashboard that turns market data, news and AI analysis into a calm daily briefing tailored to each investor. The name combines the **N** of **Nadav Navaro** with **oveo** from **Moveo**.
 
 ## Product flow
 
@@ -54,4 +54,4 @@ The required summary of AI-assisted work is documented in [AI_USAGE.md](./AI_USA
 
 ## Disclaimer
 
-KOVA provides educational market information only. It does not provide financial advice.
+Noveo AI provides educational market information only. It does not provide financial advice.

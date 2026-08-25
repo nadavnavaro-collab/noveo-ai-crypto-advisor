@@ -14,17 +14,17 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
-  title: "KOVA — Your crypto, clearly",
-  description: "A personalized AI-powered crypto intelligence dashboard.",
+  title: "Noveo AI — Personal intelligence for crypto",
+  description: "Personal intelligence. Smarter crypto decisions. Created by Nadav Navaro.",
   openGraph: {
-    title: "KOVA — Your crypto, clearly",
-    description: "Personalized market intelligence, without the noise.",
+    title: "Noveo AI — Personal intelligence for crypto",
+    description: "Personal intelligence. Smarter crypto decisions. Created by Nadav Navaro.",
     images: ["/og.png"],
   },
   twitter: {
     card: "summary_large_image",
-    title: "KOVA — Your crypto, clearly",
-    description: "Personalized market intelligence, without the noise.",
+    title: "Noveo AI — Personal intelligence for crypto",
+    description: "Personal intelligence. Smarter crypto decisions. Created by Nadav Navaro.",
     images: ["/og.png"],
   },
   icons: {

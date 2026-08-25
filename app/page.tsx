@@ -19,7 +19,7 @@ export default function Home() {
   return (
     <main className="app-shell">
       <aside className="sidebar">
-        <div className="brand"><span className="brand-mark">K</span><span>KOVA</span></div>
+        <div className="brand brand-lockup"><span className="brand-mark">N</span><span className="brand-copy"><span className="brand-word"><b>N</b>OVEO <em>AI</em></span><small>BY NADAV NAVARO</small></span></div>
         <nav aria-label="Primary navigation">
           <a className="nav-item active" href="#overview"><span>⌂</span> Overview</a>
           <a className="nav-item" href="#market"><span>⌁</span> Market</a>
