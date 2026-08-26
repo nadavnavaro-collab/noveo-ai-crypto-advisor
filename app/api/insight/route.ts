@@ -3,7 +3,8 @@ const fallback = { id: "balanced-btc-momentum", title: "Bitcoin momentum is buil
 export async function POST(request: Request) {
   const input = await request.json().catch(() => ({})) as { assets?: string[]; investorType?: string };
   const apiKey = process.env.OPENROUTER_API_KEY;
-  if (!apiKey) return Response.json({ live: false, insight: fallback });
+  const personalizedFallback = { ...fallback, id: `fallback-${input.investorType ?? "balanced"}-${(input.assets ?? ["BTC"]).join("-")}`, body: `${(input.assets ?? ["BTC"]).join(", ")} remain in focus while short-term volatility is elevated. A ${input.investorType ?? "balanced"} profile favors decisions that match its risk horizon rather than chasing a single daily move.` };
+  if (!apiKey) return Response.json({ live: false, insight: personalizedFallback });
   try {
     const response = await fetch("https://openrouter.ai/api/v1/chat/completions", { method: "POST", headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" }, body: JSON.stringify({ model: "openrouter/free", messages: [{ role: "system", content: "Return concise educational crypto market context, never financial advice." }, { role: "user", content: `Give one short insight for a ${input.investorType ?? "balanced"} investor following ${(input.assets ?? ["BTC", "ETH", "SOL"]).join(", ")}.` }] }) });
     if (!response.ok) throw new Error("AI unavailable");
@@ -12,6 +13,6 @@ export async function POST(request: Request) {
     if (!body) throw new Error("Empty insight");
     return Response.json({ live: true, insight: { ...fallback, id: `ai-${Date.now()}`, body } });
   } catch {
-    return Response.json({ live: false, insight: fallback });
+    return Response.json({ live: false, insight: personalizedFallback });
   }
 }

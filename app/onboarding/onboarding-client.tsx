@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+/* eslint-disable @next/next/no-html-link-for-pages */
 
 const steps = ["Assets", "Investor profile", "Content mix"];
 const assets = [["₿","Bitcoin","BTC"],["◆","Ethereum","ETH"],["S","Solana","SOL"],["₳","Cardano","ADA"],["✕","XRP","XRP"],["＋","More assets","Browse"]];

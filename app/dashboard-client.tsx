@@ -76,7 +76,7 @@ export default function DashboardClient({ user }: { user: { id: string; email: s
         </section>
 
         <section className="section-block" id="market">
-          <div className="section-title"><div><p className="eyebrow">YOUR WATCHLIST</p><h2>Market at a glance</h2></div><a className="text-button" href="https://www.coingecko.com/" target="_blank" rel="noreferrer">Explore market →</a></div>
+          <div className="section-title"><div><p className="eyebrow">YOUR WATCHLIST</p><h2>Market at a glance</h2></div><div className="section-actions"><div className="vote-group"><span>Useful?</span><button aria-label="Like coin prices" className={votes.prices==="up"?"voted":""} onClick={()=>vote("prices","up")}>↑</button><button aria-label="Dislike coin prices" className={votes.prices==="down"?"voted":""} onClick={()=>vote("prices","down")}>↓</button></div><a className="text-button" href="https://www.coingecko.com/" target="_blank" rel="noreferrer">Explore market →</a></div></div>
           <div className="coin-grid">{coins.map((coin,index)=><article className="coin-card" key={coin.symbol}><div className={`coin-icon ${coin.tone}`}>{coin.symbol[0]}</div><div className="coin-name"><strong>{coin.name}</strong><small>{coin.symbol}</small></div><div className={`spark spark-${index}`} /><div className="coin-price"><strong>{coin.price.toLocaleString("en-US",{style:"currency",currency:"USD"})}</strong><span className={coin.change>=0?"positive":"negative"}>{coin.change>=0?"+":""}{coin.change.toFixed(2)}%</span></div></article>)}</div>
         </section>
 

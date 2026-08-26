@@ -1,5 +1,6 @@
 "use client";
 import { FormEvent, useState } from "react";
+/* eslint-disable @next/next/no-html-link-for-pages */
 
 export default function LoginPage() {
   const [mode,setMode]=useState<"login"|"signup">("login"), [busy,setBusy]=useState(false), [message,setMessage]=useState("");

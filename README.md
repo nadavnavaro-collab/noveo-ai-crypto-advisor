@@ -12,7 +12,7 @@ Noveo AI is a personalized crypto intelligence dashboard that turns market data,
 ## Highlights
 
 - Responsive premium dashboard for desktop, tablet and mobile
-- Login/signup validation and reviewer-friendly demo access
+- Real email/password authentication with Supabase Auth and secure HTTP-only sessions
 - Personalized onboarding for assets, investor style and content mix
 - Portfolio overview, watchlist, news, AI insight and daily meme
 - Persistent feedback model backed by Cloudflare D1
@@ -40,9 +40,13 @@ npm run dev
 
 Run the production validation with `npm run build`. Database schema changes are converted into migrations with `npm run db:generate`.
 
-## Demo
+## Reviewer flow
 
-The UI includes realistic fallback content so reviewers can inspect the complete product even when a free external API is unavailable. The login screen accepts any valid email address and password of at least eight characters in demo mode.
+Create an account with a name, email address and password of at least eight characters. The dashboard is server-protected and cannot be opened without a valid Supabase session. New accounts complete onboarding before the dashboard loads. Preferences and feedback are stored per authenticated user in Cloudflare D1. Reliable fallback content keeps the four required dashboard sections available if a free external API is temporarily unavailable.
+
+## Database access
+
+The deployed D1 database contains `profiles`, `preferences` and `feedback`. For review, provide read-only access through the hosting project or export these three tables. Supabase Authentication contains identity records; application passwords are managed by Supabase and are never stored in the application database.
 
 ## Recommendation-learning process
 
