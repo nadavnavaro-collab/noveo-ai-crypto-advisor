@@ -25,6 +25,10 @@ test("personalizes dashboard and persists preferences and votes", async () => {
   assert.match(dashboard, /rangeCharts/);
   assert.match(dashboard, /prefs\.assets/);
   assert.match(dashboard, /prefs\.riskLevel/);
+  assert.match(dashboard, /contentTypes\.includes\("Charts & price action"\)/);
+  assert.match(dashboard, /contentTypes\.includes\("Market news"\)/);
+  assert.match(dashboard, /contentTypes\.includes\("AI analysis"\)/);
+  assert.match(dashboard, /contentTypes\.includes\("Fun & memes"\)/);
   assert.match(preferences, /getNoveoUser/);
   assert.match(feedback, /getNoveoUser/);
   assert.match(feedback, /db\.insert\(feedback\)/);
