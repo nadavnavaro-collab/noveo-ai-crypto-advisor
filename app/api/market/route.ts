@@ -1,0 +1,17 @@
+const fallback = [
+  { symbol: "BTC", name: "Bitcoin", price: 112408.31, change: 2.48 },
+  { symbol: "ETH", name: "Ethereum", price: 4672.09, change: 1.86 },
+  { symbol: "SOL", name: "Solana", price: 201.48, change: -0.72 },
+];
+
+export async function GET() {
+  try {
+    const response = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd&include_24hr_change=true", { headers: { accept: "application/json" }, next: { revalidate: 60 } });
+    if (!response.ok) throw new Error("CoinGecko unavailable");
+    const data = await response.json() as Record<string, { usd: number; usd_24h_change: number }>;
+    const map = [["bitcoin", "BTC", "Bitcoin"], ["ethereum", "ETH", "Ethereum"], ["solana", "SOL", "Solana"]] as const;
+    return Response.json({ source: "CoinGecko", live: true, coins: map.map(([id, symbol, name]) => ({ symbol, name, price: data[id].usd, change: data[id].usd_24h_change })) });
+  } catch {
+    return Response.json({ source: "Cached fallback", live: false, coins: fallback });
+  }
+}
