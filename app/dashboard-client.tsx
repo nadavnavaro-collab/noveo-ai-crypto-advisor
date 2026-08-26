@@ -2,6 +2,11 @@
 
 import { useEffect, useState } from "react";
 
+type Preferences = { assets: string[]; contentTypes: string[]; riskLevel: string };
+const rangeCharts:Record<string,number[]>={"1H":[28,36,31,44,40,52,49,61],"24H":[34,42,39,55,48,63,58,72],"7D":[24,39,35,51,46,68,62,81],"1M":[31,45,41,60,53,73,67,91],"1Y":[18,33,29,48,43,65,59,100]};
+const rangeStats:Record<string,{balance:string;gain:string;change:string}>={"1H":{balance:"$48,291.64",gain:"+$184.24",change:"0.38%"},"24H":{balance:"$48,291.64",gain:"+$1,184.24",change:"2.51%"},"7D":{balance:"$47,882.17",gain:"+$3,041.12",change:"6.78%"},"1M":{balance:"$45,610.09",gain:"+$5,984.36",change:"15.10%"},"1Y":{balance:"$31,204.80",gain:"+$17,086.84",change:"54.75%"}};
+const holdingValues:Record<string,[string,string]>={BTC:["0.284","$31,923"],ETH:["2.41","$11,259"],SOL:["25.35","$5,109"],ADA:["1,240","$1,066"],XRP:["720","$1,570"]};
+
 const fallbackCoins = [
   { symbol: "BTC", name: "Bitcoin", price: 112408.31, change: 2.48, tone: "orange" },
   { symbol: "ETH", name: "Ethereum", price: 4672.09, change: 1.86, tone: "blue" },
@@ -16,13 +21,10 @@ export default function DashboardClient({ user }: { user: { id: string; email: s
   const [memeIndex, setMemeIndex] = useState(0);
   const [votes, setVotes] = useState<Record<string, "up" | "down">>({});
   const [coins, setCoins] = useState(fallbackCoins);
+  const [preferences,setPreferences]=useState<Preferences>({assets:["BTC","ETH","SOL"],contentTypes:["Market news","AI analysis"],riskLevel:"Balanced"});
   const [insight, setInsight] = useState({ id: "insight", title: "Bitcoin momentum is building — but patience may pay.", body: "BTC has reclaimed its recent trend while exchange reserves remain constructive. Your balanced profile suggests holding steady rather than chasing today’s move." });
   const [story, setStory] = useState({ id: "news", title: "Institutional demand returns as Bitcoin ETFs post strongest week since May", summary: "Net inflows climbed above $1.2B as volatility settled, pointing to renewed conviction from long-term allocators.", source: "Noveo market desk", url: "https://www.coingecko.com/en/news" });
-  useEffect(() => {
-    fetch("/api/market").then(response=>response.json()).then(data=>setCoins(data.coins.map((coin: typeof fallbackCoins[number], index: number)=>({...coin,tone:fallbackCoins[index]?.tone??"orange"})))).catch(()=>undefined);
-    fetch("/api/news").then(response=>response.json()).then(data=>setStory(data.story)).catch(()=>undefined);
-    fetch("/api/insight",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({assets:["BTC","ETH","SOL"],investorType:"Balanced"})}).then(response=>response.json()).then(data=>setInsight(data.insight)).catch(()=>undefined);
-  }, []);
+  useEffect(()=>{(async()=>{try{const prefData=await fetch("/api/preferences",{cache:"no-store"}).then(response=>response.json()) as {preferences?:Preferences|null};if(!prefData.preferences){location.href="/onboarding";return;}const prefs=prefData.preferences;setPreferences(prefs);const marketData=await fetch("/api/market").then(response=>response.json()) as {coins:Array<{symbol:string;name:string;price:number;change:number}>};const tones:Record<string,string>={BTC:"orange",ETH:"blue",SOL:"purple",ADA:"blue",XRP:"purple"};setCoins(marketData.coins.filter(coin=>prefs.assets.includes(coin.symbol)).map(coin=>({...coin,tone:tones[coin.symbol]??"orange"})));fetch("/api/news").then(response=>response.json()).then(data=>setStory(data.story)).catch(()=>undefined);fetch("/api/insight",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({assets:prefs.assets,investorType:prefs.riskLevel})}).then(response=>response.json()).then(data=>setInsight(data.insight)).catch(()=>undefined);}catch{/* retain fallback */}})();},[]);
   const vote = (id: string, value: "up" | "down") => {
     setVotes((current) => ({ ...current, [id]: current[id] === value ? undefined! : value }));
     fetch("/api/feedback", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contentId: id, contentType: id, vote: value }) }).catch(() => undefined);
@@ -39,8 +41,8 @@ export default function DashboardClient({ user }: { user: { id: string; email: s
           <a className="nav-item" href="#saved"><span>◇</span> Saved</a>
         </nav>
         <div className="sidebar-bottom">
-          <a className="nav-item" href="#settings"><span>⚙</span> Preferences</a>
-          <button className="profile-mini" onClick={async()=>{await fetch("/api/auth/logout",{method:"POST"});location.href="/login";}}><div className="avatar">{user.name.slice(0,2).toUpperCase()}</div><div><strong>{user.name}</strong><small>{user.email}</small></div><span aria-label="Sign out">↪</span></button>
+          <a className="nav-item" href="/onboarding"><span>⚙</span> Preferences</a>
+          <button className="profile-mini" onClick={async()=>{await fetch("/api/auth/logout",{method:"POST"});location.href="/login";}}><div className="avatar">{user.name.slice(0,2).toUpperCase()}</div><div><strong>{user.name}</strong><small>{preferences.riskLevel} investor</small></div><span aria-label="Sign out">↪</span></button>
         </div>
       </aside>
 
@@ -54,22 +56,23 @@ export default function DashboardClient({ user }: { user: { id: string; email: s
         <div className="market-strip">
           <span><b>Global market cap</b> $3.84T <em>+1.7%</em></span><span><b>24h volume</b> $148.6B</span><span><b>BTC dominance</b> 56.2%</span><span className="live"><i /> Market live</span>
         </div>
+        <div className="personalization-bar"><span>Following: <b>{preferences.assets.join(" · ")}</b></span><span>Profile: <b>{preferences.riskLevel}</b></span><span>Briefing: <b>{preferences.contentTypes.join(" · ")}</b></span></div>
 
         <section className="hero-grid">
           <article className="portfolio-card">
-            <div className="card-head"><div><p>Portfolio balance <span className="info">i</span></p><h2>$48,291.64</h2><div className="gain"><strong>+$1,184.24</strong> <span>(2.51%) today</span></div></div><button className="ghost-button" aria-expanded={portfolioOpen} onClick={()=>setPortfolioOpen(value=>!value)}>{portfolioOpen?"Hide holdings ↑":"View portfolio ↗"}</button></div>
-            {portfolioOpen&&<div className="holdings" role="region" aria-label="Portfolio holdings"><span><b>BTC</b> 0.284 <strong>$31,923</strong></span><span><b>ETH</b> 2.41 <strong>$11,259</strong></span><span><b>SOL</b> 25.35 <strong>$5,109</strong></span></div>}
-            <div className="chart" aria-label="Portfolio value chart"><div className="chart-line">{Array.from({length:8}).map((_,i)=><i key={i} />)}</div><div className="chart-tooltip"><b>$48,291</b><small>11:42 AM</small></div></div>
+            <div className="card-head"><div><p>Portfolio balance · {range} <span className="info">i</span></p><h2>{rangeStats[range].balance}</h2><div className="gain"><strong>{rangeStats[range].gain}</strong> <span>({rangeStats[range].change})</span></div></div><button className="ghost-button" aria-expanded={portfolioOpen} onClick={()=>setPortfolioOpen(value=>!value)}>{portfolioOpen?"Hide holdings ↑":"View portfolio ↗"}</button></div>
+            {portfolioOpen&&<div className="holdings" role="region" aria-label="Portfolio holdings">{preferences.assets.map(symbol=><span key={symbol}><b>{symbol}</b>{holdingValues[symbol]?.[0]??"—"}<strong>{holdingValues[symbol]?.[1]??"—"}</strong></span>)}</div>}
+            <div className="chart" aria-label={`Portfolio value chart for ${range}`}><div className="chart-line" key={range}>{rangeCharts[range].map((height,index)=><i key={index} style={{height:`${height}%`}} />)}</div><div className="chart-tooltip"><b>{rangeStats[range].balance}</b><small>{range}</small></div></div>
             <div className="chart-footer"><div className="ranges">{["1H","24H","7D","1M","1Y"].map((item)=><button key={item} className={range===item?"selected":""} onClick={()=>setRange(item)}>{item}</button>)}</div><small>Updated just now</small></div>
           </article>
 
-          <article className="insight-card" id="insights">
+          {preferences.contentTypes.includes("AI analysis")&&<article className="insight-card" id="insights">
             <div className="insight-top"><span className="ai-badge">✦ AI INSIGHT</span><span className="fresh">Fresh today</span></div>
             <h3>{insight.title}</h3>
             <p>{insight.body}</p>
             <div className="signal-row"><div><small>Signal</small><strong><i /> Cautiously bullish</strong></div><div><small>Confidence</small><strong>82%</strong></div><div><small>Horizon</small><strong>7–14 days</strong></div></div>
-            <div className="insight-footer"><small>Personalized for your strategy</small><div className="vote-group"><span>Helpful?</span><button className={votes[insight.id]==="up"?"voted":""} onClick={()=>vote(insight.id,"up")}>↑</button><button className={votes[insight.id]==="down"?"voted":""} onClick={()=>vote(insight.id,"down")}>↓</button></div></div>
-          </article>
+            <div className="insight-footer"><small>Personalized for your {preferences.riskLevel} strategy</small><div className="vote-group"><span>Helpful?</span><button className={votes[insight.id]==="up"?"voted":""} onClick={()=>vote(insight.id,"up")}>↑</button><button className={votes[insight.id]==="down"?"voted":""} onClick={()=>vote(insight.id,"down")}>↓</button></div></div>
+          </article>}
         </section>
 
         <section className="section-block" id="market">
