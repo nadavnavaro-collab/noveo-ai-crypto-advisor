@@ -21,8 +21,8 @@ test("implements real signup, login and logout endpoints", async () => {
 });
 
 test("personalizes dashboard and persists preferences and votes", async () => {
-  const [dashboard, preferences, feedback] = await Promise.all([read("../app/dashboard-client.tsx"), read("../app/api/preferences/route.ts"), read("../app/api/feedback/route.ts")]);
-  assert.match(dashboard, /rangeCharts/);
+  const [dashboard, data, preferences, feedback] = await Promise.all([read("../app/dashboard-client.tsx"), read("../app/dashboard/data.ts"), read("../app/api/preferences/route.ts"), read("../app/api/feedback/route.ts")]);
+  assert.match(data, /rangeCharts/);
   assert.match(dashboard, /prefs\.assets/);
   assert.match(dashboard, /prefs\.riskLevel/);
   assert.match(dashboard, /contentTypes\.includes\("Charts & price action"\)/);
@@ -35,12 +35,14 @@ test("personalizes dashboard and persists preferences and votes", async () => {
 });
 
 test("includes all required content surfaces and integrations", async () => {
-  const [dashboard, market, news, insight] = await Promise.all([read("../app/dashboard-client.tsx"), read("../app/api/market/route.ts"), read("../app/api/news/route.ts"), read("../app/api/insight/route.ts")]);
-  assert.match(dashboard, /Market at a glance/);
-  assert.match(dashboard, /AI INSIGHT/);
-  assert.match(dashboard, /Today&apos;s signal/);
-  assert.match(dashboard, /Crypto mood/);
+  const [dashboard, sections, market, news, insight, meme] = await Promise.all([read("../app/dashboard-client.tsx"), read("../app/dashboard/sections.tsx"), read("../app/api/market/route.ts"), read("../app/api/news/route.ts"), read("../app/api/insight/route.ts"), read("../app/api/meme/route.ts")]);
+  assert.match(sections, /Market at a glance/);
+  assert.match(sections, /AI INSIGHT/);
+  assert.match(sections, /Today&apos;s signal/);
+  assert.match(sections, /Crypto mood/);
+  assert.match(dashboard, /contentTypes\.includes/);
   assert.match(market, /api\.coingecko\.com/);
   assert.match(news, /cryptopanic\.com/);
   assert.match(insight, /openrouter\.ai/);
+  assert.match(meme, /api\.imgflip\.com/);
 });

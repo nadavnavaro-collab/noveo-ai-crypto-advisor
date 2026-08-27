@@ -27,7 +27,19 @@ Noveo AI is a personalized crypto intelligence dashboard that turns market data,
 - Cloudflare D1 with Drizzle ORM
 - Cloudflare Worker-compatible deployment via OpenAI Sites
 
-The schema contains `profiles`, `preferences` and `feedback`. Unique indexes prevent duplicate preference records and duplicate votes per user/content pair.
+Cloudflare D1 is a serverless database built on SQLite. The schema contains `profiles`, `preferences` and `feedback`. Unique indexes prevent duplicate preference records and duplicate votes per user/content pair.
+
+The UI is split into focused dashboard section components, while server routes under `app/api` own authentication, market data, news, AI, memes, preferences and feedback. Database definitions live separately under `db`.
+
+## External APIs
+
+- **CoinGecko** — live cryptocurrency prices and 24-hour changes
+- **CryptoPanic** — market news when `CRYPTOPANIC_API_KEY` is configured
+- **Hacker News Search API** — keyless live crypto-news source when CryptoPanic is not configured
+- **OpenRouter** — personalized AI insight when `OPENROUTER_API_KEY` is configured
+- **Imgflip** — dynamic meme templates without exposing credentials
+
+Every external content route returns reliable fallback data if a free service is unavailable or rate-limited.
 
 ## Local development
 
@@ -39,6 +51,8 @@ npm run dev
 ```
 
 Run the production validation with `npm run build`. Database schema changes are converted into migrations with `npm run db:generate`.
+
+The deployed application is available at [https://noveo-ai.nadav2803.chatgpt.site](https://noveo-ai.nadav2803.chatgpt.site).
 
 ## Reviewer flow
 
