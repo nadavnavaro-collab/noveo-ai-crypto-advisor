@@ -15,6 +15,15 @@ export async function GET() {
     return Response.json({ source: "CoinGecko", live: true, coins: map.map(([id, symbol, name]) => ({ symbol, name, price: data[id].usd, change: data[id].usd_24h_change })) });
   } catch {
     try {
+      const response = await fetch("https://api.kraken.com/0/public/Ticker?pair=XBTUSD,ETHUSD,SOLUSD,ADAUSD,XRPUSD", { headers: { accept: "application/json" }, next: { revalidate: 60 } });
+      if (!response.ok) throw new Error("Kraken unavailable");
+      const data = await response.json() as { error?: string[]; result?: Record<string,{ c:string[]; o:string }> };
+      if (data.error?.length || !data.result) throw new Error("Kraken returned no data");
+      const map = [["XXBTZUSD","BTC","Bitcoin"],["XETHZUSD","ETH","Ethereum"],["SOLUSD","SOL","Solana"],["ADAUSD","ADA","Cardano"],["XXRPZUSD","XRP","XRP"]] as const;
+      const coins = map.map(([pair,symbol,name]) => { const row=data.result![pair]; const price=Number(row.c[0]), open=Number(row.o); return {symbol,name,price,change:((price-open)/open)*100}; });
+      return Response.json({ source: "Kraken", live: true, coins });
+    } catch {
+    try {
       const map = [["BTCUSDT","BTC","Bitcoin"],["ETHUSDT","ETH","Ethereum"],["SOLUSDT","SOL","Solana"],["ADAUSDT","ADA","Cardano"],["XRPUSDT","XRP","XRP"]] as const;
       const rows = await Promise.all(map.map(async ([pair,symbol,name]) => {
         const response = await fetch(`https://api.binance.com/api/v3/ticker/24hr?symbol=${pair}`, { headers: { accept: "application/json" }, next: { revalidate: 60 } });
@@ -25,6 +34,7 @@ export async function GET() {
       return Response.json({ source: "Binance", live: true, coins: rows });
     } catch {
       return Response.json({ source: "Cached fallback", live: false, coins: fallback });
+    }
     }
   }
 }

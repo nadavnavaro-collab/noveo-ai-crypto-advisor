@@ -34,6 +34,7 @@ The UI is split into focused dashboard section components, while server routes u
 ## External APIs
 
 - **CoinGecko** — live cryptocurrency prices and 24-hour changes
+- **Kraken public market API** — keyless live price fallback using one market request
 - **Binance public market API** — keyless live price fallback if CoinGecko is rate-limited
 - **CryptoPanic** — market news when `CRYPTOPANIC_API_KEY` is configured
 - **Hacker News Search API** — keyless live crypto-news source when CryptoPanic is not configured
