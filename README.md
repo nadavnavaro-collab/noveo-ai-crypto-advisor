@@ -46,7 +46,9 @@ Create an account with a name, email address and password of at least eight char
 
 ## Database access
 
-The deployed D1 database contains `profiles`, `preferences` and `feedback`. For review, provide read-only access through the hosting project or export these three tables. Supabase Authentication contains identity records; application passwords are managed by Supabase and are never stored in the application database.
+The application uses Supabase Authentication for user identity management and Cloudflare D1 for application data. A sanitized database export containing the relevant schema and fictional sample data for `profiles`, `preferences` and `feedback` is included in [`database/sanitized-export.sql`](./database/sanitized-export.sql). A relationship diagram and review notes are available in [`database/README.md`](./database/README.md).
+
+No passwords, secrets, JWT keys, service-role keys or private API credentials are included. Live read-only database access can be provided upon request.
 
 ## Recommendation-learning process
 
