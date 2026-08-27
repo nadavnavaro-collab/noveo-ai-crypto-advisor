@@ -42,6 +42,7 @@ test("includes all required content surfaces and integrations", async () => {
   assert.match(sections, /Crypto mood/);
   assert.match(dashboard, /contentTypes\.includes/);
   assert.match(market, /api\.coingecko\.com/);
+  assert.match(market, /api\.binance\.com/);
   assert.match(news, /cryptopanic\.com/);
   assert.match(insight, /openrouter\.ai/);
   assert.match(meme, /api\.imgflip\.com/);
