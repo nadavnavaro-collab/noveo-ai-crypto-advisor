@@ -42,7 +42,7 @@ CREATE UNIQUE INDEX idx_feedback_user_content
 INSERT INTO profiles
   (id, email, name, investor_type, onboarding_complete, created_at)
 VALUES
-  ('review-user-001', 'reviewer@example.com', 'Moveo Reviewer', 'Balanced', 1, '2026-08-27 09:00:00'),
+  ('review-user-001', 'reviewer@example.com', 'Noveo Reviewer', 'Balanced', 1, '2026-08-27 09:00:00'),
   ('review-user-002', 'demo@example.com', 'Demo Investor', 'Day trader', 1, '2026-08-27 09:05:00');
 
 INSERT INTO preferences
@@ -57,4 +57,3 @@ VALUES
   ('review-user-001', 'prices', 'prices', 'up', '2026-08-27 09:15:00'),
   ('review-user-001', 'market-news-sample', 'market-news-sample', 'up', '2026-08-27 09:16:00'),
   ('review-user-002', 'fallback-Day trader-ADA-XRP', 'fallback-Day trader-ADA-XRP', 'down', '2026-08-27 09:17:00');
-
