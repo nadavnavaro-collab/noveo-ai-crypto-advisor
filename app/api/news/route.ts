@@ -1,18 +1,11 @@
-const fallback = { id: "institutional-demand", title: "Institutional demand returns as Bitcoin ETFs post strongest week since May", summary: "Net inflows climbed as volatility settled, pointing to renewed conviction from long-term allocators.", source: "Noveo market desk", url: "https://www.coingecko.com/en/news" };
+const fallback={id:"institutional-demand",title:"Institutional demand returns as Bitcoin ETFs regain momentum",summary:"Market participation is improving while volatility remains elevated. The signal is presented as educational context, not financial advice.",source:"Noveo market desk",url:"https://www.coingecko.com/en/news"};
+const assetTerms:Record<string,string[]>={BTC:["bitcoin","btc"],ETH:["ethereum","ether","eth"],SOL:["solana","sol"],ADA:["cardano","ada"],XRP:["xrp","ripple"]};
+const decode=(value:string)=>value.replace(/<!\[CDATA\[|\]\]>/g,"").replace(/<[^>]+>/g," ").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&nbsp;/g," ").replace(/\s+/g," ").trim();
+const tag=(item:string,name:string)=>decode(item.match(new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${name}>`,"i"))?.[1]??"");
 
-export async function GET() {
-  const apiKey = process.env.CRYPTOPANIC_API_KEY;
-  try {
-    const endpoint = apiKey
-      ? `https://cryptopanic.com/api/developer/v2/posts/?auth_token=${encodeURIComponent(apiKey)}&public=true`
-      : "https://hn.algolia.com/api/v1/search_by_date?query=bitcoin%20OR%20ethereum&tags=story&hitsPerPage=10";
-    const response = await fetch(endpoint, { next: { revalidate: 300 } });
-    if (!response.ok) throw new Error("News unavailable");
-    const data = await response.json() as { results?: Array<{ id: number; title: string; url: string; source?: { title?: string } }>; hits?: Array<{ objectID: string; title: string; url?: string; story_url?: string }> };
-    const item = data.results?.[0] ?? (data.hits?.[0] ? { id: Number(data.hits[0].objectID), title: data.hits[0].title, url: data.hits[0].url ?? data.hits[0].story_url ?? "https://news.ycombinator.com/", source: { title: "Hacker News" } } : undefined);
-    if (!item) throw new Error("No stories");
-    return Response.json({ live: true, story: { id: String(item.id), title: item.title, summary: "Selected for your assets and investor profile.", source: item.source?.title ?? "CryptoPanic", url: item.url } });
-  } catch {
-    return Response.json({ live: false, story: fallback });
-  }
+export async function GET(request:Request){
+  const assets=new URL(request.url).searchParams.get("assets")?.split(",").filter(Boolean)??["BTC","ETH","SOL"];
+  const apiKey=process.env.CRYPTOPANIC_API_KEY;
+  if(apiKey){try{const response=await fetch(`https://cryptopanic.com/api/developer/v2/posts/?auth_token=${encodeURIComponent(apiKey)}&public=true`,{next:{revalidate:300}});if(response.ok){const data=await response.json() as {results?:Array<{id:number;title:string;url:string;source?:{title?:string}}>};const item=data.results?.find(entry=>assets.some(asset=>(assetTerms[asset]??[asset.toLowerCase()]).some(term=>entry.title.toLowerCase().includes(term))))??data.results?.[0];if(item)return Response.json({live:true,story:{id:String(item.id),title:item.title,summary:`Relevant market coverage for ${assets.join(", ")}.`,source:item.source?.title??"CryptoPanic",url:item.url}});}}catch{/* Continue to the keyless crypto feed. */}}
+  try{const response=await fetch("https://cointelegraph.com/rss",{headers:{accept:"application/rss+xml, application/xml"},next:{revalidate:300}});if(!response.ok)throw new Error("Crypto feed unavailable");const xml=await response.text();const items=xml.match(/<item>[\s\S]*?<\/item>/gi)??[];const preferred=items.find(item=>assets.some(asset=>(assetTerms[asset]??[asset.toLowerCase()]).some(term=>tag(item,"title").toLowerCase().includes(term))))??items[0];if(!preferred)throw new Error("No crypto stories");const title=tag(preferred,"title"),summary=tag(preferred,"description"),url=tag(preferred,"link")||tag(preferred,"guid");const imageUrl=preferred.match(/<enclosure[^>]+url="([^"]+)"/i)?.[1];if(!title||!url)throw new Error("Incomplete crypto story");return Response.json({live:true,story:{id:`cointelegraph-${tag(preferred,"guid")||title}`,title,summary:summary.slice(0,240),source:"Cointelegraph",url,imageUrl}});}catch{return Response.json({live:false,story:fallback});}
 }

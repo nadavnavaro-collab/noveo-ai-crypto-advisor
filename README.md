@@ -37,7 +37,7 @@ The UI is split into focused dashboard section components, while server routes u
 - **Kraken public market API** — keyless live price fallback using one market request
 - **Binance public market API** — keyless live price fallback if CoinGecko is rate-limited
 - **CryptoPanic** — market news when `CRYPTOPANIC_API_KEY` is configured
-- **Hacker News Search API** — keyless live crypto-news source when CryptoPanic is not configured
+- **Cointelegraph RSS** — keyless crypto-specific live news source when CryptoPanic is not configured
 - **OpenRouter** — personalized AI insight when `OPENROUTER_API_KEY` is configured
 - **Imgflip** — dynamic meme templates without exposing credentials
 

@@ -2,4 +2,5 @@
 .personalization-bar{display:flex;gap:18px;flex-wrap:wrap;margin:-8px 0 18px;color:var(--muted);font-size:10px}.personalization-bar b{color:var(--lime)}.chart-line{transition:all .35s ease}.chart-line i{transition:height .35s ease}
 .section-actions{display:flex;align-items:center;gap:12px}
 .meme-art.remote-meme{background-size:cover;background-position:center;display:flex;flex-direction:column;justify-content:flex-end;padding:18px}.meme-art.remote-meme b,.meme-art.remote-meme strong{background:#0b0f0ddd;padding:4px 7px;width:max-content;max-width:100%;margin-inline:auto;border-radius:5px}
+.story-image.remote-news{background-size:cover;background-position:center}.story-image.remote-news:before{display:none}
 @media(max-width:650px){.holdings{grid-template-columns:1fr}.dashboard-notice{margin-bottom:8px}.personalization-bar{gap:8px;margin-top:0}}

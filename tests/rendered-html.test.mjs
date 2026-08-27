@@ -45,6 +45,7 @@ test("includes all required content surfaces and integrations", async () => {
   assert.match(market, /api\.kraken\.com/);
   assert.match(market, /api\.binance\.com/);
   assert.match(news, /cryptopanic\.com/);
+  assert.match(news, /cointelegraph\.com\/rss/);
   assert.match(insight, /openrouter\.ai/);
   assert.match(meme, /api\.imgflip\.com/);
 });
