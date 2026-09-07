@@ -16,6 +16,7 @@ Noveo AI is a personalized crypto intelligence dashboard that turns market data,
 - Personalized onboarding for assets, investor style and content mix
 - Portfolio overview, watchlist, news, AI insight and daily meme
 - Persistent feedback model backed by Cloudflare D1
+- A live one-unit portfolio whose value and history follow the user-selected assets
 - Graceful API fallback behavior for a reliable demo
 - Accessible labels, keyboard-friendly controls and clear financial disclaimer
 - Open Graph and X social preview metadata

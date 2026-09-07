@@ -22,7 +22,7 @@ test("implements real signup, login and logout endpoints", async () => {
 
 test("personalizes dashboard and persists preferences and votes", async () => {
   const [dashboard, data, preferences, feedback] = await Promise.all([read("../app/dashboard-client.tsx"), read("../app/dashboard/data.ts"), read("../app/api/preferences/route.ts"), read("../app/api/feedback/route.ts")]);
-  assert.match(data, /rangeCharts/);
+  assert.match(data, /portfolioFromCoins/);
   assert.match(dashboard, /prefs\.assets/);
   assert.match(dashboard, /prefs\.riskLevel/);
   assert.match(dashboard, /contentTypes\.includes\("Charts & price action"\)/);
@@ -32,6 +32,15 @@ test("personalizes dashboard and persists preferences and votes", async () => {
   assert.match(preferences, /getNoveoUser/);
   assert.match(feedback, /getNoveoUser/);
   assert.match(feedback, /db\.insert\(feedback\)/);
+});
+
+test("calculates a one-unit portfolio from selected assets", async () => {
+  const [dashboard, sections, market] = await Promise.all([read("../app/dashboard-client.tsx"), read("../app/dashboard/sections.tsx"), read("../app/api/market/route.ts")]);
+  assert.match(dashboard, /assets=.*range=/);
+  assert.match(sections, />1 unit</);
+  assert.match(sections, /portfolio\.currentValue/);
+  assert.match(market, /market_chart/);
+  assert.match(market, /sum\+coin\.price/);
 });
 
 test("enforces feedback ownership at the database level", async () => {
