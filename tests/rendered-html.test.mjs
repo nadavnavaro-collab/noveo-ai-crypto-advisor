@@ -34,6 +34,11 @@ test("personalizes dashboard and persists preferences and votes", async () => {
   assert.match(feedback, /db\.insert\(feedback\)/);
 });
 
+test("enforces feedback ownership at the database level", async () => {
+  const schema = await read("../db/schema.ts");
+  assert.match(schema, /userId: text\("user_id"\)\.notNull\(\)\.references\(\(\) => profiles\.id, \{ onDelete: "cascade" \}\)/);
+});
+
 test("includes all required content surfaces and integrations", async () => {
   const [dashboard, sections, market, news, insight, meme] = await Promise.all([read("../app/dashboard-client.tsx"), read("../app/dashboard/sections.tsx"), read("../app/api/market/route.ts"), read("../app/api/news/route.ts"), read("../app/api/insight/route.ts"), read("../app/api/meme/route.ts")]);
   assert.match(sections, /Market at a glance/);

@@ -27,9 +27,9 @@ profiles
           - timestamp
 ```
 
-`preferences.user_id` has an enforced foreign-key relationship to `profiles.id`.
-`feedback.user_id` uses the same authenticated user identifier as a logical
-relationship; the deployed schema does not currently enforce it as a foreign key.
+Both `preferences.user_id` and `feedback.user_id` have enforced foreign-key
+relationships to `profiles.id`. Feedback rows are deleted automatically if their
+owning profile is deleted, preventing orphaned votes.
 
 ## Reviewing the export
 
@@ -40,4 +40,3 @@ into any SQLite-compatible database.
 The export deliberately excludes real email addresses, passwords, access tokens,
 JWT keys, Supabase service-role keys and private API credentials. Live read-only
 database access can be provided upon request.
-

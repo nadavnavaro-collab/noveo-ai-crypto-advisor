@@ -21,7 +21,7 @@ export const preferences = sqliteTable("preferences", {
 
 export const feedback = sqliteTable("feedback", {
   id: integer("id").primaryKey({ autoIncrement: true }),
-  userId: text("user_id").notNull(),
+  userId: text("user_id").notNull().references(() => profiles.id, { onDelete: "cascade" }),
   contentId: text("content_id").notNull(),
   contentType: text("content_type").notNull(),
   vote: text("vote", { enum: ["up", "down"] }).notNull(),

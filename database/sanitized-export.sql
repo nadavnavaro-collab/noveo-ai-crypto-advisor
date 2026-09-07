@@ -32,7 +32,8 @@ CREATE TABLE feedback (
   content_id TEXT NOT NULL,
   content_type TEXT NOT NULL,
   vote TEXT NOT NULL CHECK (vote IN ('up', 'down')),
-  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES profiles(id) ON DELETE CASCADE
 );
 
 CREATE UNIQUE INDEX idx_feedback_user_content
