@@ -11,7 +11,7 @@ export async function POST(request: Request) {
     if (!payload.assets?.length || !payload.investorType || !payload.contentTypes?.length) return Response.json({ error: "Complete every onboarding step" }, { status: 400 });
     const db = getDb();
     await db.insert(profiles).values({ id: user.id, email: user.email, name: user.name, investorType: payload.investorType, onboardingComplete: true }).onConflictDoUpdate({ target: profiles.id, set: { name: user.name, investorType: payload.investorType, onboardingComplete: true } });
-    await db.insert(preferences).values({ userId: user.id, assets: payload.assets, contentTypes: payload.contentTypes, riskLevel: payload.investorType }).onConflictDoUpdate({ target: preferences.userId, set: { assets: payload.assets, contentTypes: payload.contentTypes, riskLevel: payload.investorType } });
+    await db.insert(preferences).values({ userId: user.id, assets: payload.assets, contentTypes: payload.contentTypes, riskLevel: payload.investorType }).onConflictDoUpdate({ target: preferences.userId, set: { assets: payload.assets, contentTypes: payload.contentTypes, riskLevel: payload.investorType, updatedAt: new Date().toISOString() } });
     return Response.json({ saved: true });
   } catch (error) {
     return Response.json({ error: error instanceof Error ? error.message : "Unable to save preferences" }, { status: 500 });
